@@ -1,4 +1,3 @@
-#Terraform CI/CD Pipeline
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,6 +15,7 @@
             --muted: #94a3b8;
             --green: #36d399;
             --blue: #60a5fa;
+            --red: #f87171;
             --border: rgba(148, 163, 184, 0.16);
         }
 
@@ -120,6 +120,7 @@
             background: var(--green);
             border-radius: 50%;
             box-shadow: 0 0 12px var(--green);
+            flex-shrink: 0;
         }
 
         h1 {
@@ -299,36 +300,181 @@
             color: var(--green);
         }
 
-        /* Architecture */
+        /* Architecture: flow controls */
 
         .architecture {
-            padding: 28px;
+            padding: 24px;
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 14px;
-            text-align: center;
+            overflow-x: auto;
         }
 
-        .architecture-flow {
+        .flow-bar {
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
+            margin-bottom: 14px;
         }
 
-        .architecture-node {
-            padding: 14px 17px;
-            background: var(--surface-light);
+        .flow-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .flow-status .dot.running {
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.6; }
+        }
+
+        .flow-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .flow-btn {
+            padding: 9px 15px;
+            border-radius: 8px;
             border: 1px solid var(--border);
-            border-radius: 9px;
+            background: transparent;
+            color: var(--text);
+            font-family: inherit;
             font-size: 13px;
             font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
         }
 
-        .arrow {
+        .flow-btn:hover {
+            border-color: var(--green);
             color: var(--green);
-            font-size: 20px;
+        }
+
+        .flow-btn.danger {
+            border-color: rgba(248, 113, 113, 0.4);
+            color: var(--red);
+        }
+
+        .flow-btn.danger:hover {
+            background: rgba(248, 113, 113, 0.1);
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .progress {
+            height: 4px;
+            background: rgba(148, 163, 184, 0.12);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--blue), var(--green));
+            transition: width 0.5s ease;
+        }
+
+        /* Architecture: diagram */
+
+        .architecture svg {
+            display: block;
+            width: 100%;
+            min-width: 600px;
+            height: auto;
+        }
+
+        .architecture .node rect {
+            fill: var(--surface-light);
+            stroke: var(--border);
+            stroke-width: 1.2;
+            transition: fill 0.4s, stroke 0.4s;
+        }
+
+        .architecture .node text {
+            fill: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+            pointer-events: none;
+        }
+
+        .architecture .node.gate rect {
+            stroke: rgba(54, 211, 153, 0.5);
+            stroke-width: 1.8;
+        }
+
+        .architecture .node.danger rect {
+            stroke: rgba(248, 113, 113, 0.6);
+            stroke-dasharray: 6 4;
+        }
+
+        .architecture .node.done rect {
+            stroke: rgba(54, 211, 153, 0.45);
+        }
+
+        .architecture .node.active rect {
+            stroke: var(--green);
+            stroke-width: 2;
+            fill: rgba(54, 211, 153, 0.14);
+            filter: drop-shadow(0 0 10px rgba(54, 211, 153, 0.45));
+        }
+
+        .architecture .node.danger.active rect {
+            stroke: var(--red);
+            fill: rgba(248, 113, 113, 0.14);
+            stroke-dasharray: none;
+            filter: drop-shadow(0 0 10px rgba(248, 113, 113, 0.5));
+        }
+
+        .architecture .edge {
+            stroke: rgba(148, 163, 184, 0.35);
+            stroke-width: 2;
+            fill: none;
+            transition: stroke 0.4s;
+        }
+
+        .architecture .edge.lit {
+            stroke: var(--green);
+            filter: drop-shadow(0 0 4px rgba(54, 211, 153, 0.6));
+        }
+
+        .architecture .edge.danger {
+            stroke: rgba(248, 113, 113, 0.45);
+            stroke-dasharray: 8 6;
+        }
+
+        .architecture .edge.danger.lit {
+            stroke: var(--red);
+            stroke-dasharray: 8 6;
+            filter: drop-shadow(0 0 4px rgba(248, 113, 113, 0.6));
+        }
+
+        .architecture .edge-label {
+            fill: var(--red);
+            font-size: 12px;
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+        }
+
+        .architecture .pointer {
+            fill: var(--green);
+            filter: drop-shadow(0 0 6px var(--green));
+        }
+
+        .architecture .pointer.danger {
+            fill: var(--red);
+            filter: drop-shadow(0 0 6px var(--red));
         }
 
         /* Footer */
@@ -609,22 +755,141 @@
                 <div class="section-heading">
                     <h2>Pipeline Architecture</h2>
                     <p>
-                        A simplified view of the application delivery flow.
+                        The delivery flow from developer push through
+                        validation, image publishing, deployment and rollback.
                     </p>
                 </div>
 
                 <div class="architecture">
-                    <div class="architecture-flow">
-                        <div class="architecture-node">Git Push</div>
-                        <span class="arrow">→</span>
-                        <div class="architecture-node">GitHub Actions</div>
-                        <span class="arrow">→</span>
-                        <div class="architecture-node">Validation</div>
-                        <span class="arrow">→</span>
-                        <div class="architecture-node">Docker Build</div>
-                        <span class="arrow">→</span>
-                        <div class="architecture-node">Deployment</div>
+                    <div class="flow-bar">
+                        <div class="flow-status">
+                            <span class="dot" id="flowDot"></span>
+                            <span id="flowCaption">Ready. Scroll here to start the flow.</span>
+                        </div>
+
+                        <div class="flow-actions">
+                            <button class="flow-btn" id="replayBtn" type="button">Replay</button>
+                            <button class="flow-btn danger" id="failBtn" type="button">Simulate failure</button>
+                        </div>
                     </div>
+
+                    <div class="progress">
+                        <div class="progress-fill" id="flowProgress"></div>
+                    </div>
+
+                    <svg viewBox="0 0 800 940" xmlns="http://www.w3.org/2000/svg"
+                         role="img" aria-label="CI/CD pipeline architecture flowchart">
+                        <defs>
+                            <marker id="arrow-base" markerWidth="10" markerHeight="8"
+                                    refX="9" refY="4" orient="auto">
+                                <path d="M0,0 L10,4 L0,8 z" fill="rgba(148,163,184,0.5)"/>
+                            </marker>
+                            <marker id="arrow-green" markerWidth="10" markerHeight="8"
+                                    refX="9" refY="4" orient="auto">
+                                <path d="M0,0 L10,4 L0,8 z" fill="#36d399"/>
+                            </marker>
+                            <marker id="arrow-red" markerWidth="10" markerHeight="8"
+                                    refX="9" refY="4" orient="auto">
+                                <path d="M0,0 L10,4 L0,8 z" fill="#f87171"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Edges -->
+                        <path class="edge" id="e-push-gha" d="M400,44 V80" marker-end="url(#arrow-base)"/>
+
+                        <path class="edge" id="e-gha-tf" d="M400,124 V140 H150 V160" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-gha-sec" d="M400,124 V160" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-gha-shell" d="M400,124 V140 H650 V160" marker-end="url(#arrow-base)"/>
+
+                        <path class="edge" id="e-tf-gate" d="M150,204 V222 H400 V240" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-sec-gate" d="M400,204 V240" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-shell-gate" d="M650,204 V222 H400" marker-end="url(#arrow-base)"/>
+
+                        <path class="edge" id="e-gate-build" d="M400,284 V320" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-build-test" d="M400,364 V400" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-test-trivy" d="M400,444 V480" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-trivy-publish" d="M400,524 V560" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-publish-deploy" d="M400,604 V640" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-deploy-health" d="M400,684 V720" marker-end="url(#arrow-base)"/>
+                        <path class="edge" id="e-health-verify" d="M400,764 V800" marker-end="url(#arrow-base)"/>
+                        <path class="edge danger" id="e-verify-rollback" d="M400,844 V880" marker-end="url(#arrow-red)"/>
+
+                        <!-- Rollback loop back to the early phase -->
+                        <path class="edge danger" id="e-rollback-loop" d="M270,902 H40 V22 H260" marker-end="url(#arrow-red)"/>
+                        <text class="edge-label" x="24" y="460" text-anchor="middle"
+                              transform="rotate(-90 24 460)">on failure</text>
+
+                        <!-- Nodes -->
+                        <g class="node" id="n-push">
+                            <rect x="260" y="0" width="280" height="44" rx="10"/>
+                            <text x="400" y="27" text-anchor="middle">Developer Push / Pull Request</text>
+                        </g>
+
+                        <g class="node" id="n-gha">
+                            <rect x="300" y="80" width="200" height="44" rx="10"/>
+                            <text x="400" y="107" text-anchor="middle">GitHub Actions</text>
+                        </g>
+
+                        <g class="node" id="n-tf">
+                            <rect x="50" y="160" width="200" height="44" rx="10"/>
+                            <text x="150" y="187" text-anchor="middle">Terraform Validation</text>
+                        </g>
+
+                        <g class="node" id="n-sec">
+                            <rect x="300" y="160" width="200" height="44" rx="10"/>
+                            <text x="400" y="187" text-anchor="middle">Security Scanning</text>
+                        </g>
+
+                        <g class="node" id="n-shell">
+                            <rect x="550" y="160" width="200" height="44" rx="10"/>
+                            <text x="650" y="187" text-anchor="middle">Shell Script Validation</text>
+                        </g>
+
+                        <g class="node gate" id="n-gate">
+                            <rect x="270" y="240" width="260" height="44" rx="10"/>
+                            <text x="400" y="267" text-anchor="middle">Quality Gate</text>
+                        </g>
+
+                        <g class="node" id="n-build">
+                            <rect x="270" y="320" width="260" height="44" rx="10"/>
+                            <text x="400" y="347" text-anchor="middle">Docker Build</text>
+                        </g>
+
+                        <g class="node" id="n-test">
+                            <rect x="270" y="400" width="260" height="44" rx="10"/>
+                            <text x="400" y="427" text-anchor="middle">Docker Image Testing</text>
+                        </g>
+
+                        <g class="node" id="n-trivy">
+                            <rect x="270" y="480" width="260" height="44" rx="10"/>
+                            <text x="400" y="507" text-anchor="middle">Trivy Security Scan</text>
+                        </g>
+
+                        <g class="node" id="n-publish">
+                            <rect x="270" y="560" width="260" height="44" rx="10"/>
+                            <text x="400" y="587" text-anchor="middle">Publish Image to GHCR</text>
+                        </g>
+
+                        <g class="node" id="n-deploy">
+                            <rect x="270" y="640" width="260" height="44" rx="10"/>
+                            <text x="400" y="667" text-anchor="middle">Docker Deployment</text>
+                        </g>
+
+                        <g class="node" id="n-health">
+                            <rect x="270" y="720" width="260" height="44" rx="10"/>
+                            <text x="400" y="747" text-anchor="middle">Health Checks</text>
+                        </g>
+
+                        <g class="node" id="n-verify">
+                            <rect x="270" y="800" width="260" height="44" rx="10"/>
+                            <text x="400" y="827" text-anchor="middle">Deployment Verification</text>
+                        </g>
+
+                        <g class="node danger" id="n-rollback">
+                            <rect x="270" y="880" width="260" height="44" rx="10"/>
+                            <text x="400" y="907" text-anchor="middle">Rollback on Failure</text>
+                        </g>
+                    </svg>
                 </div>
             </div>
         </section>
@@ -638,6 +903,191 @@
             CI/CD Deployment Pipeline · 2026
         </div>
     </footer>
+
+    <script>
+        (function () {
+            const NS = "http://www.w3.org/2000/svg";
+            const svg = document.querySelector("#architecture svg");
+            const caption = document.getElementById("flowCaption");
+            const flowDot = document.getElementById("flowDot");
+            const progress = document.getElementById("flowProgress");
+            const replayBtn = document.getElementById("replayBtn");
+            const failBtn = document.getElementById("failBtn");
+            const architecture = document.getElementById("architecture");
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            // Each step: the nodes that become active, and the outgoing edges that the pointer travels.
+            const FLOW = [
+                { label: "Developer pushes code or opens a pull request", nodes: ["n-push"], edges: ["e-push-gha"] },
+                { label: "GitHub Actions workflow starts", nodes: ["n-gha"], edges: ["e-gha-tf", "e-gha-sec", "e-gha-shell"] },
+                { label: "Terraform, security and shell validations run in parallel", nodes: ["n-tf", "n-sec", "n-shell"], edges: ["e-tf-gate", "e-sec-gate", "e-shell-gate"] },
+                { label: "Quality gate checks all validation results", nodes: ["n-gate"], edges: ["e-gate-build"] },
+                { label: "Docker image is built", nodes: ["n-build"], edges: ["e-build-test"] },
+                { label: "Docker image is tested", nodes: ["n-test"], edges: ["e-test-trivy"] },
+                { label: "Trivy scans the image for vulnerabilities", nodes: ["n-trivy"], edges: ["e-trivy-publish"] },
+                { label: "Image is published to GHCR", nodes: ["n-publish"], edges: ["e-publish-deploy"] },
+                { label: "Application is deployed with Docker", nodes: ["n-deploy"], edges: ["e-deploy-health"] },
+                { label: "Health checks are running", nodes: ["n-health"], edges: ["e-health-verify"] },
+                { label: "Verifying the deployment", nodes: ["n-verify"], edges: [] }
+            ];
+
+            let token = 0;
+
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+            function travel(edgeId, danger) {
+                const path = document.getElementById(edgeId);
+                const markerId = danger ? "arrow-red" : "arrow-green";
+
+                if (reduceMotion) {
+                    path.classList.add("lit");
+                    path.setAttribute("marker-end", `url(#${markerId})`);
+                    return Promise.resolve();
+                }
+
+                const length = path.getTotalLength();
+                const dot = document.createElementNS(NS, "circle");
+                dot.setAttribute("r", "6");
+                dot.setAttribute("class", danger ? "pointer danger" : "pointer");
+                svg.appendChild(dot);
+
+                const duration = 900;
+
+                return new Promise((resolve) => {
+                    const start = performance.now();
+
+                    function frame(now) {
+                        const t = Math.min((now - start) / duration, 1);
+                        const point = path.getPointAtLength(length * ease(t));
+                        dot.setAttribute("cx", point.x);
+                        dot.setAttribute("cy", point.y);
+
+                        if (t < 1) {
+                            requestAnimationFrame(frame);
+                        } else {
+                            dot.remove();
+                            path.classList.add("lit");
+                            path.setAttribute("marker-end", `url(#${markerId})`);
+                            resolve();
+                        }
+                    }
+
+                    requestAnimationFrame(frame);
+                });
+            }
+
+            function setActive(ids) {
+                svg.querySelectorAll(".node.active").forEach((node) => {
+                    node.classList.remove("active");
+                    node.classList.add("done");
+                });
+                ids.forEach((id) => {
+                    const node = document.getElementById(id);
+                    node.classList.remove("done");
+                    node.classList.add("active");
+                });
+            }
+
+            function reset() {
+                svg.querySelectorAll(".pointer").forEach((dot) => dot.remove());
+                svg.querySelectorAll(".node").forEach((node) => node.classList.remove("active", "done"));
+                svg.querySelectorAll(".edge").forEach((edge) => {
+                    edge.classList.remove("lit");
+                    edge.setAttribute("marker-end", edge.classList.contains("danger") ? "url(#arrow-base)" : "url(#arrow-base)");
+                });
+                progress.style.width = "0%";
+            }
+
+            function setRunning(isRunning) {
+                flowDot.classList.toggle("running", isRunning);
+            }
+
+            async function play(fail, alive) {
+                reset();
+                setRunning(true);
+
+                for (let i = 0; i < FLOW.length; i++) {
+                    if (!alive()) return;
+
+                    const step = FLOW[i];
+                    caption.textContent = step.label;
+                    progress.style.width = ((i + 1) / FLOW.length) * 100 + "%";
+                    setActive(step.nodes);
+
+                    if (step.edges.length) {
+                        await Promise.all(step.edges.map((id) => travel(id, false)));
+                    }
+
+                    await sleep(reduceMotion ? 150 : 350);
+                }
+
+                if (!alive()) return;
+
+                if (fail) {
+                    caption.textContent = "Verification failed. Triggering rollback.";
+                    await travel("e-verify-rollback", true);
+                    if (!alive()) return;
+
+                    setActive(["n-rollback"]);
+                    caption.textContent = "Rolling back to the last stable release.";
+                    await sleep(reduceMotion ? 150 : 400);
+
+                    await travel("e-rollback-loop", true);
+                    if (!alive()) return;
+
+                    setActive(["n-push"]);
+                    caption.textContent = "Rollback complete. Pipeline restarts from the developer push.";
+                    progress.style.width = "100%";
+                } else {
+                    caption.textContent = "All stages passed. Application is live.";
+                    progress.style.width = "100%";
+                }
+
+                setRunning(false);
+            }
+
+            async function start(scenario) {
+                const myToken = ++token;
+                const alive = () => myToken === token;
+                let mode = scenario;
+
+                while (alive()) {
+                    await play(mode === "failure", alive);
+                    if (!alive()) return;
+
+                    if (mode === "failure") mode = "success";
+                    await sleep(3000);
+                }
+            }
+
+            function stop() {
+                token++;
+                setRunning(false);
+            }
+
+            replayBtn.addEventListener("click", () => start("success"));
+            failBtn.addEventListener("click", () => start("failure"));
+
+            if (reduceMotion) {
+                caption.textContent = "Press Replay to run the flow.";
+            } else {
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                start("success");
+                            } else {
+                                stop();
+                            }
+                        });
+                    },
+                    { threshold: 0.35 }
+                );
+                observer.observe(architecture);
+            }
+        })();
+    </script>
 
 </body>
 </html>
